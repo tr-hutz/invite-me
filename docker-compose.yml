@@ -1,0 +1,13 @@
+
+version: '3.8'
+services:
+  api:
+    build: ./apps/api
+    ports:
+      - "3000:3000"
+  worker:
+    build: ./apps/worker
+  db:
+    image: postgres:15
+  redis:
+    image: redis:7

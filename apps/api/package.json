@@ -1,0 +1,17 @@
+
+{
+  "name": "api",
+  "scripts": { "start:dev": "ts-node src/main.ts" },
+  "dependencies": {
+    "@nestjs/common": "^11",
+    "@nestjs/core": "^11",
+    "@nestjs/platform-express": "^11",
+    "@prisma/client": "^7.6.0",
+    "ioredis": "^5",
+    "bullmq": "^5"
+  },
+  "devDependencies": {
+    "ts-node": "^10",
+    "typescript": "^5"
+  }
+}

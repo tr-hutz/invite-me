@@ -1,0 +1,14 @@
+
+{
+  "name": "worker",
+  "scripts": { "start": "ts-node src/worker.ts" },
+  "dependencies": {
+    "bullmq": "^5",
+    "ioredis": "^5",
+    "@prisma/client": "^7.6.0"
+  },
+  "devDependencies": {
+    "ts-node": "^10",
+    "typescript": "^5"
+  }
+}

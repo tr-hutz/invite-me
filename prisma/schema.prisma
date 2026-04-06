@@ -1,0 +1,14 @@
+
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+
+model Event { id Int @id @default(autoincrement()) name String }
+model Invitation { id Int @id @default(autoincrement()) eventId Int isCheckedIn Boolean @default(false) }
+model Seat {
+  id Int @id @default(autoincrement())
+  eventId Int
+  code String
+  status String
+  invitationId Int?
+  @@unique([eventId, code])
+}
