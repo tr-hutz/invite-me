@@ -1,7 +1,8 @@
-
 {
   "private": true,
-  "workspaces": ["apps/*"],
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
     "dev": "npm --workspace=apps/api run start:dev"
   }

@@ -1,9 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
 
-generator client { provider = "prisma-client-js" }
-datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
 
-model Event { id Int @id @default(autoincrement()) name String }
-model Invitation { id Int @id @default(autoincrement()) eventId Int isCheckedIn Boolean @default(false) }
+enum Role {
+  ADMIN
+  MEMBER
+  GUEST
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  email String @unique
+  password String
+  role Role 
+}
+
+model Event { 
+  id Int @id @default(autoincrement()) 
+  name String 
+}
+
+model Invitation { 
+  id Int @id @default(autoincrement()) 
+  eventId Int 
+  isCheckedIn Boolean @default(false)
+}
+
 model Seat {
   id Int @id @default(autoincrement())
   eventId Int
