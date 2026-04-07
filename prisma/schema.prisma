@@ -1,13 +1,13 @@
-generator client { provider = "prisma-client-js" }
-datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-model Event { id Int @id @default(autoincrement()) name String }
-model Invitation { id Int @id @default(autoincrement()) eventId Int isCheckedIn Boolean @default(false) }
-model Seat {
-  id Int @id @default(autoincrement())
-  eventId Int
-  code String
-  status String
-  invitationId Int?
-  @@unique([eventId, code])
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
 }
