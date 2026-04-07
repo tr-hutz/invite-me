@@ -4,11 +4,18 @@
   "workspaces": [
     "apps/*"
   ],
+  "lint-staged": {
+    "*.ts": [
+      "eslint --fix",
+      "prettier --write"
+    ]
+  },
   "scripts": {
     "dev": "npm --workspace=apps/api run start:dev",
     "lint": "eslint . --ext .ts",
     "format": "prettier --write \"**/*.ts\"",
-    "format:prisma": "prisma format"
+    "format:prisma": "prisma format",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -17,6 +24,7 @@
     "@typescript-eslint/parser": "^8.58.0",
     "eslint": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.5",
+    "lint-staged": "^16.4.0",
     "prettier": "^3.8.1",
     "prisma": "^7.6.0",
     "typescript-eslint": "^8.58.0"
