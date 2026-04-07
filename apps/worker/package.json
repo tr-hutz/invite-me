@@ -1,7 +1,8 @@
-
 {
   "name": "worker",
-  "scripts": { "start": "ts-node src/worker.ts" },
+  "scripts": {
+    "start": "ts-node src/worker.ts"
+  },
   "dependencies": {
     "bullmq": "^5",
     "ioredis": "^5",

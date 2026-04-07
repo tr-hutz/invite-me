@@ -1,7 +1,8 @@
-
 {
   "name": "api",
-  "scripts": { "start:dev": "ts-node src/main.ts" },
+  "scripts": {
+    "start:dev": "ts-node src/main.ts"
+  },
   "dependencies": {
     "@nestjs/common": "^11",
     "@nestjs/core": "^11",

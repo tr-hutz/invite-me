@@ -1,2 +1,1 @@
-
-console.log("Worker running...");
+console.log('Worker running...');
