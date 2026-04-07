@@ -4,12 +4,6 @@
   "workspaces": [
     "apps/*"
   ],
-  "lint-staged": {
-    "*.ts": [
-      "eslint --fix",
-      "prettier --write"
-    ]
-  },
   "scripts": {
     "dev": "npm --workspace=apps/api run start:dev",
     "lint": "eslint . --ext .ts",
