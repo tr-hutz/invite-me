@@ -1,11 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { acquireLock, releaseLock } from '../../common/lock.service';
+import { SeatGateway } from './seat.gateway';
 
 const prisma = new PrismaClient();
 
 @Injectable()
 export class SeatService {
+  constructor(private readonly gateway: SeatGateway) { }
+
   async selectSeat(eventId: number, code: string, invitationId: number) {
     const lockKey = `seat:${eventId}:${code}`;
 
@@ -32,6 +35,12 @@ export class SeatService {
       if (result.count === 0) {
         throw new Error('Seat already taken');
       }
+
+      // realtime broadcast
+      this.gateway.broadcastSeatUpdate(eventId, {
+        code,
+        status: 'RESERVED'
+      });
 
       return { success: true };
     } finally {
