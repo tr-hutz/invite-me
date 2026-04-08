@@ -4,6 +4,7 @@ import { acquireLock, releaseLock } from '../../common/lock.service';
 import { SeatGateway } from './seat.gateway';
 import { notificationQueue, seatQueue } from '../../common/queue/queue';
 import { redis } from '../../common/redis';
+import { tenantScope } from '../../common/tenant';
 
 const prisma = new PrismaClient();
 
@@ -11,12 +12,16 @@ const prisma = new PrismaClient();
 export class SeatService {
   constructor(private readonly gateway: SeatGateway) { }
 
-  async selectSeat(eventId: number, code: string, invitationId: number) {
+  async selectSeat(eventId: number, code: string, invitationId: number, tenantId: number) {
     const lockKey = `seat:${eventId}:${code}`;
 
     // check invitation confirmation
-    const invitation = await prisma.invitation.findUnique({
-      where: { id: invitationId }
+    const invitation = await prisma.invitation.findFirst({
+      where: {
+        id: invitationId,
+        eventId,
+        ...tenantScope(tenantId)
+      }
     });
 
     if (!invitation || invitation.status !== 'CONFIRMED') {
@@ -31,7 +36,10 @@ export class SeatService {
 
     // check limit
     const currentSeats = await prisma.seat.count({
-      where: { invitationId }
+      where: {
+        invitationId,
+        ...tenantScope(tenantId)
+      }
     });
     if (currentSeats >= invitation.guests!) {
       throw new Error('Seat limit exceeded');
@@ -44,6 +52,7 @@ export class SeatService {
           eventId,
           code,
           status: 'AVAILABLE',
+          ...tenantScope(tenantId)
         },
         data: {
           status: 'RESERVED',

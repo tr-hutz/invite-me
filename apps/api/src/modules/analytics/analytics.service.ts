@@ -1,12 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaClient } from "@prisma/client/extension";
 import { redis } from "../../common/redis";
+import { tenantScope } from "../../common/tenant";
 
 const prisma = new PrismaClient();
 
 @Injectable()
 export class AnalyticsService {
-  async getEventStats(eventId: number) {
+  async getEventStats(eventId: number, tenantId: number) {
     const cacheKey = `analytics:${eventId}`;
 
     // check cache
@@ -17,13 +18,13 @@ export class AnalyticsService {
 
     // return result from direct query
     const [totalInvitations, confirmed, checkedIn, seats] = await Promise.all([
-      prisma.invitation.count({ where: { eventId } }),
+      prisma.invitation.count({ where: { eventId, ...tenantScope(tenantId) } }),
 
-      prisma.invitation.count({ where: { eventId, status: 'CONFIRMED' } }),
+      prisma.invitation.count({ where: { eventId, ...tenantScope(tenantId), status: 'CONFIRMED' } }),
 
-      prisma.invitation.count({ where: { eventId, status: 'CHECKED_IN' } }),
+      prisma.invitation.count({ where: { eventId, ...tenantScope(tenantId), status: 'CHECKED_IN' } }),
 
-      prisma.seat.findMany({ where: { eventId }, }),
+      prisma.seat.findMany({ where: { eventId, ...tenantScope(tenantId) }, }),
     ]);
 
     const totalSeats = seats.length;

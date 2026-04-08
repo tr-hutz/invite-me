@@ -3,6 +3,7 @@ import { PrismaClient } from "@prisma/client/extension";
 import { SeatGateway } from "../seat/seat.gateway";
 import { notificationQueue } from "../../common/queue/queue";
 import { redis } from "../../common/redis";
+import { tenantScope } from "../../common/tenant";
 
 const prisma = new PrismaClient();
 
@@ -10,10 +11,13 @@ const prisma = new PrismaClient();
 export class CheckinService {
   constructor(private readonly gateway: SeatGateway) { }
 
-  async checkin(code: string) {
+  async checkin(code: string, tenantId: number) {
     // get invitation + seats
     const invitation = await prisma.invitation.findUnique({
-      where: { code },
+      where: {
+        code,
+        ...tenantScope(tenantId)
+      },
       include: { seats: true },
     })
 

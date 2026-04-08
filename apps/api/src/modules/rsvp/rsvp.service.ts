@@ -2,14 +2,18 @@ import { Injectable } from "@nestjs/common";
 import { PrismaClient } from "@prisma/client/extension";
 import { notificationQueue } from "../../common/queue/queue";
 import { redis } from "../../common/redis";
+import { tenantScope } from "../../common/tenant";
 
 const prisma = new PrismaClient();
 
 @Injectable()
 export class RsvpService {
-  async confirm(code: string, guests: number) {
+  async confirm(code: string, guests: number, tenantId: number) {
     const invitation = await prisma.invitation.findUnique({
-      where: { code },
+      where: {
+        code,
+        ...tenantScope(tenantId)
+      },
     });
 
     if (!invitation) throw new Error('Invitation not found');
@@ -19,7 +23,10 @@ export class RsvpService {
     }
 
     const result = prisma.invitation.update({
-      where: { code },
+      where: {
+        code,
+        ...tenantScope(tenantId)
+      },
       data: {
         guests,
         status: 'CONFIRMED'
