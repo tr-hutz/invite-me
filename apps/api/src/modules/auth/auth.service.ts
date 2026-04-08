@@ -16,14 +16,29 @@ export class AuthService {
   }
 
   async login(email: string, password: string) {
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findUnique({
+      where: { email },
+      include: { tenant: true }
+    });
+
     if (!user) throw new Error('User not found');
 
     const match = await bcrypt.compare(password, user.password);
     if (!match) throw new Error('Invalid username or password');
 
-    return {
-      token: jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET!),
-    };
+    const token = jwt.sign(
+      {
+        userId: user.id,
+        tenantId: user.tenantId,
+        role: user.role,
+      },
+      process.env.JWT_SECRET!,
+      { expiresIn: '1d' },
+    );
+    // return {
+    //   token: jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET!),
+    // };
+
+    return { access_token: token };
   }
 }

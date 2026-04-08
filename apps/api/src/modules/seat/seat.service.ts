@@ -41,7 +41,7 @@ export class SeatService {
         ...tenantScope(tenantId)
       }
     });
-    if (currentSeats >= invitation.guests!) {
+    if (currentSeats >= (invitation.guests ?? 0)) {
       throw new Error('Seat limit exceeded');
     }
 
@@ -68,7 +68,8 @@ export class SeatService {
       // realtime broadcast
       this.gateway.broadcastSeatUpdate(eventId, {
         code,
-        status: 'RESERVED'
+        status: 'RESERVED',
+        invitationId,
       });
 
       // queue: seat event
@@ -89,7 +90,7 @@ export class SeatService {
         type: 'SEAT_RESERVED',
         eventId,
         code,
-        invitation
+        invitationId
       });
 
       // send analytic
