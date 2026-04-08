@@ -13,28 +13,37 @@ enum Role {
 }
 
 model User {
-  id Int @id @default(autoincrement())
-  email String @unique
+  id       Int    @id @default(autoincrement())
+  email    String @unique
   password String
-  role Role 
+  role     Role
 }
 
-model Event { 
-  id Int @id @default(autoincrement()) 
-  name String 
+model Event {
+  id   Int    @id @default(autoincrement())
+  name String
 }
 
-model Invitation { 
-  id Int @id @default(autoincrement()) 
-  eventId Int 
+model Invitation {
+  id          Int     @id @default(autoincrement())
+  code        String  @unique
+  name        String
+  maxGuests   Int
+  guests      Int?
+  status      String // PENDING, CONFIRMED, CHECKED_IN 
+  eventId     Int
+  seats       Seat[]
   isCheckedIn Boolean @default(false)
 }
 
 model Seat {
-  id Int @id @default(autoincrement())
-  eventId Int
-  code String
-  status String
-  invitationId Int?
+  id            Int         @id @default(autoincrement())
+  eventId       Int
+  code          String
+  status        String // AVAILABLE, RESERVED, OCCUPIED
+  invitationId  Int?
+  reservedUntil DateTime?
+  invitation    Invitation? @relation(fields: [invitationId], references: [id])
+
   @@unique([eventId, code])
 }
