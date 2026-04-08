@@ -17,11 +17,18 @@ model User {
   email    String @unique
   password String
   role     Role
+  tenantId Int
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
 }
 
 model Event {
-  id   Int    @id @default(autoincrement())
-  name String
+  id          Int          @id @default(autoincrement())
+  name        String
+  date        DateTime
+  tenantId    Int
+  tenant      Tenant       @relation(fields: [tenantId], references: [id])
+  invitations Invitation[]
+  seats       Seat[]
 }
 
 model Invitation {
@@ -32,6 +39,7 @@ model Invitation {
   guests      Int?
   status      String // PENDING, CONFIRMED, CHECKED_IN 
   eventId     Int
+  event       Event   @relation(fields: [eventId], references: [id])
   seats       Seat[]
   isCheckedIn Boolean @default(false)
 }
@@ -39,6 +47,7 @@ model Invitation {
 model Seat {
   id            Int         @id @default(autoincrement())
   eventId       Int
+  event         Event       @relation(fields: [eventId], references: [id])
   code          String
   status        String // AVAILABLE, RESERVED, OCCUPIED
   invitationId  Int?
@@ -46,4 +55,14 @@ model Seat {
   invitation    Invitation? @relation(fields: [invitationId], references: [id])
 
   @@unique([eventId, code])
+}
+
+model Tenant {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  plan      String // FREE, PRO, ENTERPRISE
+  createdAt DateTime @default(now())
+  users     User[]
+  events    Event[]
 }
