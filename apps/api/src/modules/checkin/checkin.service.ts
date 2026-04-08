@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaClient } from "@prisma/client/extension";
 import { SeatGateway } from "../seat/seat.gateway";
+import { notificationQueue } from "../../common/queue/queue";
 
 const prisma = new PrismaClient();
 
@@ -54,6 +55,12 @@ export class CheckinService {
     this.gateway.broadcastSeatUpdate(invitation.eventId, {
       invitationId: invitation.id,
       status: 'CHECKED_IN'
+    });
+
+    //
+    await notificationQueue.add('send_whatsapp', {
+      type: 'CHECKED_IN',
+      invitationId: invitation.id
     });
 
     return updated;

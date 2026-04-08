@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { acquireLock, releaseLock } from '../../common/lock.service';
 import { SeatGateway } from './seat.gateway';
+import { notificationQueue, seatQueue } from '../../common/queue/queue';
 
 const prisma = new PrismaClient();
 
@@ -10,6 +11,8 @@ export class SeatService {
   constructor(private readonly gateway: SeatGateway) { }
 
   async selectSeat(eventId: number, code: string, invitationId: number) {
+    const lockKey = `seat:${eventId}:${code}`;
+
     // check invitation confirmation
     const invitation = await prisma.invitation.findUnique({
       where: { id: invitationId }
@@ -19,9 +22,7 @@ export class SeatService {
       throw new Error('Please RSVP first');
     }
 
-    const lockKey = `seat:${eventId}:${code}`;
-
-    // acquire lock + get unique value
+    // acquire distributed lock + get unique value
     const locked = await acquireLock(lockKey, 5000);
     if (!locked) {
       throw new Error('Seat is being selected by another user');
@@ -60,8 +61,30 @@ export class SeatService {
         status: 'RESERVED'
       });
 
+      // queue: seat event
+      await seatQueue.add('seat_reserved', {
+        eventId,
+        code,
+        invitationId
+      });
+
+      // queue delay: auto release seat (replace setInterval)
+      await seatQueue.add('release_seat',
+        { eventId, code },
+        { delay: 5 * 60 * 1000, } // 5 minutes
+      );
+
+      // queue: notification
+      await notificationQueue.add('send_whatsapp', {
+        type: 'SEAT_RESERVED',
+        eventId,
+        code,
+        invitation
+      });
+
       return { success: true };
     } finally {
+      // safe release lock
       await releaseLock(lockKey, locked);
     }
   }
