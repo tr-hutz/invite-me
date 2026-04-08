@@ -1,17 +1,23 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaClient } from "@prisma/client/extension";
+import { SeatGateway } from "../seat/seat.gateway";
 
 const prisma = new PrismaClient();
 
 @Injectable()
 export class CheckinService {
+  constructor(private readonly gateway: SeatGateway) { }
+
   async checkin(code: string) {
+    // get invitation + seats
     const invitation = await prisma.invitation.findUnique({
       where: { code },
       include: { seats: true },
     })
 
-    if (!invitation) throw new Error('Invalid invitation');
+    if (!invitation) {
+      throw new Error('Invalid invitation');
+    }
 
     if (invitation.status === 'CHECKED_IN') {
       throw new Error('Already checked in');
@@ -27,11 +33,29 @@ export class CheckinService {
       data: { status: 'OCCUPIED' },
     });
 
-    return prisma.invitation.update({
+    // update invitation
+    const updated = prisma.invitation.update({
       where: { code },
       data: {
         status: 'CHECKED_IN',
       }
     });
+
+    // realtime broadcast
+    for (const seat of invitation.seats) {
+      this.gateway.broadcastSeatUpdate(invitation.eventId, {
+        code: seat.code,
+        status: 'OCCUPIED',
+        invitation: invitation.id,
+      });
+    }
+
+    // broadcast summary check-in
+    this.gateway.broadcastSeatUpdate(invitation.eventId, {
+      invitationId: invitation.id,
+      status: 'CHECKED_IN'
+    });
+
+    return updated;
   }
 }
