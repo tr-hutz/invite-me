@@ -1,5 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaClient } from "@prisma/client/extension";
+import { notificationQueue } from "../../common/queue/queue";
+import { redis } from "../../common/redis";
 
 const prisma = new PrismaClient();
 
@@ -16,12 +18,24 @@ export class RsvpService {
       throw new Error('Guest limit exceeded');
     }
 
-    return prisma.invitation.update({
+    const result = prisma.invitation.update({
       where: { code },
       data: {
         guests,
         status: 'CONFIRMED'
       }
     });
+
+    // notification queue
+    await notificationQueue.add('send_whatsapp', {
+      type: 'RSVP_CONFIRMED',
+      invitationId: result.id,
+      guests: result.guests
+    });
+
+    // invalidate cache
+    await redis.del(`analytics:${invitation.eventId}`);
+
+    return result;
   }
 }

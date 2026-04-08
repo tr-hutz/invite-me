@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import { acquireLock, releaseLock } from '../../common/lock.service';
 import { SeatGateway } from './seat.gateway';
 import { notificationQueue, seatQueue } from '../../common/queue/queue';
+import { redis } from '../../common/redis';
 
 const prisma = new PrismaClient();
 
@@ -81,6 +82,14 @@ export class SeatService {
         code,
         invitation
       });
+
+      // send analytic
+      this.gateway.server.emit(`analytics:update:${eventId}`, {
+        type: 'SEAT_RESERVED'
+      });
+
+      // invalidate cache
+      await redis.del(`analytics:${eventId}`);
 
       return { success: true };
     } finally {

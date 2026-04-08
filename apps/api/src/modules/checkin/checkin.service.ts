@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { PrismaClient } from "@prisma/client/extension";
 import { SeatGateway } from "../seat/seat.gateway";
 import { notificationQueue } from "../../common/queue/queue";
+import { redis } from "../../common/redis";
 
 const prisma = new PrismaClient();
 
@@ -57,11 +58,19 @@ export class CheckinService {
       status: 'CHECKED_IN'
     });
 
-    //
+    // send notification
     await notificationQueue.add('send_whatsapp', {
       type: 'CHECKED_IN',
       invitationId: invitation.id
     });
+
+    // send analytic
+    this.gateway.server.emit(`analytics:update:${invitation.eventId}`, {
+      type: 'CHECKIN'
+    });
+
+    // invalidate cache
+    await redis.del(`analytics:${invitation.eventId}`);
 
     return updated;
   }
