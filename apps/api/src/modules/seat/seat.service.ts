@@ -10,6 +10,15 @@ export class SeatService {
   constructor(private readonly gateway: SeatGateway) { }
 
   async selectSeat(eventId: number, code: string, invitationId: number) {
+    // check invitation confirmation
+    const invitation = await prisma.invitation.findUnique({
+      where: { id: invitationId }
+    });
+
+    if (!invitation || invitation.status !== 'CONFIRMED') {
+      throw new Error('Please RSVP first');
+    }
+
     const lockKey = `seat:${eventId}:${code}`;
 
     // acquire lock + get unique value
@@ -18,6 +27,15 @@ export class SeatService {
       throw new Error('Seat is being selected by another user');
     }
 
+    // check limit
+    const currentSeats = await prisma.seat.count({
+      where: { invitationId }
+    });
+    if (currentSeats >= invitation.guests!) {
+      throw new Error('Seat limit exceeded');
+    }
+
+    // update seat
     try {
       const result = await prisma.seat.updateMany({
         where: {
